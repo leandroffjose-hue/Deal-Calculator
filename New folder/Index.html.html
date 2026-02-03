@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBA Deal Analyzer (Salary Adjustments)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans p-6">
+
+    <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden border border-gray-300">
+        
+        <div class="bg-blue-800 text-white p-5 border-b border-blue-900">
+            <h1 class="text-2xl font-bold">Deal Vetting Calculator</h1>
+            <p class="text-blue-200 text-sm">Target DSCR: 1.50x | Includes Salary Normalization</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-0">
+            
+            <div class="md:col-span-4 bg-gray-50 p-6 border-r border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2">Deal Assumptions</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase">Asking Price</label>
+                        <div class="relative mt-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
+                            <input type="number" id="askingPrice" value="500000" class="pl-7 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none font-medium">
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-3 mt-3">
+                        <label class="block text-xs font-bold text-blue-700 uppercase mb-2">Income Adjustments</label>
+                        
+                        <div class="mb-3">
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase">Reported Net Income</label>
+                            <div class="relative mt-1">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
+                                <input type="number" id="netIncome" value="100000" class="pl-7 w-full p-2 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase">Owner Salary (Addback)</label>
+                            <div class="relative mt-1">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500 text-green-600 font-bold">+</span>
+                                <input type="number" id="ownerSalary" value="0" class="pl-7 w-full p-2 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase">Normalized Salary (New Hire)</label>
+                            <div class="relative mt-1">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500 text-red-600 font-bold">-</span>
+                                <input type="number" id="normSalary" value="0" class="pl-7 w-full p-2 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-red-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-4 border-t border-gray-200 mt-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase">Rate (%)</label>
+                            <input type="number" id="rate" value="10" step="0.1" class="w-full p-2 border border-gray-300 rounded text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase">Term (Yrs)</label>
+                            <input type="number" id="term" value="10" class="w-full p-2 border border-gray-300 rounded text-sm">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="block text-xs font-bold text-gray-500 uppercase">Cash Injection (%)</label>
+                        <input type="number" id="cashInj" value="5" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <button onclick="calculateTable()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded shadow mt-4 transition-all">
+                        Update Scenarios
+                    </button>
+                    
+                    <p class="text-[10px] text-gray-400 text-center mt-2">
+                        VILLANUEVA, LEANDROFF JOSE DC
+                    </p>
+                </div>
+            </div>
+
+            <div class="md:col-span-8 p-6 bg-white">
+                <div class="flex justify-between items-end mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Sensitivity Analysis</h3>
+                    <div class="text-xs text-gray-500 text-right">
+                        Seller Note = Standby<br>
+                        (Interest Only not counted in DSCR)
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border rounded-lg border-gray-200">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-100 text-xs text-gray-500 uppercase font-bold border-b border-gray-200">
+                            <tr>
+                                <th class="px-4 py-3 text-center">SBA %</th>
+                                <th class="px-4 py-3 text-center text-blue-600">Seller Note</th>
+                                <th class="px-4 py-3 text-center text-gray-400">Cash Inj.</th>
+                                <th class="px-4 py-3 text-right">SBA Loan Amt</th>
+                                <th class="px-4 py-3 text-right bg-gray-200">DSCR</th>
+                                <th class="px-4 py-3 text-right">Cash Flow</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable" class="divide-y divide-gray-100">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6 bg-blue-50 border border-blue-100 p-4 rounded text-sm text-blue-800 flex justify-between items-center">
+                    <div>
+                        <span class="font-bold block text-xs uppercase text-blue-400">Assumed Normalized Net Income:</span>
+                        <span id="displayIncome" class="text-2xl font-bold">$100,000</span>
+                    </div>
+                    <div class="text-right">
+                         <span class="font-bold block text-xs uppercase text-gray-400">Target DSCR</span>
+                         <span class="text-xl text-green-700 font-bold">1.50x+</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatMoney(num) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(num);
+        }
+
+        function calculatePMT(rate, nper, pv) {
+            if (rate === 0) return -(pv / nper);
+            let pvif = Math.pow(1 + rate, nper);
+            return (rate * pv * pvif) / (pvif - 1);
+        }
+
+        function calculateTable() {
+            // Get Inputs
+            let price = parseFloat(document.getElementById('askingPrice').value) || 0;
+            
+            // Income Inputs
+            let reportedIncome = parseFloat(document.getElementById('netIncome').value) || 0;
+            let ownerAddback = parseFloat(document.getElementById('ownerSalary').value) || 0;
+            let normSalary = parseFloat(document.getElementById('normSalary').value) || 0;
+
+            // Calculate Adjusted Income
+            let adjustedIncome = reportedIncome + ownerAddback - normSalary;
+
+            let rateAnnual = parseFloat(document.getElementById('rate').value) / 100;
+            let years = parseFloat(document.getElementById('term').value);
+            let cashInjPct = parseFloat(document.getElementById('cashInj').value) / 100;
+
+            // Hidden Fee Calculation (Matches your sheet's ratio: 30,453 / 500,000 = 0.0609)
+            let feeFactor = 0.06090625; 
+            let fees = price * feeFactor;
+
+            // Update Summary Box
+            document.getElementById('displayIncome').innerText = formatMoney(adjustedIncome);
+
+            let tbody = document.getElementById('resultsTable');
+            tbody.innerHTML = "";
+
+            // Loop through SBA % from 90% down to 50%
+            for (let sbaPct = 0.90; sbaPct >= 0.49; sbaPct -= 0.05) {
+                sbaPct = Math.round(sbaPct * 1000) / 1000;
+
+                let sellerNotePct = 1.00 - sbaPct - cashInjPct;
+                sellerNotePct = Math.round(sellerNotePct * 1000) / 1000;
+                
+                // Skip if seller note is negative (e.g. if cash injection is huge)
+                if (sellerNotePct < 0) continue;
+
+                // Calculate SBA Loan Amount (Price * % + Hidden Fees)
+                let sbaAmount = (price * sbaPct) + fees;
+
+                // Calculate Debt Service
+                let monthlyRate = rateAnnual / 12;
+                let totalMonths = years * 12;
+                let monthlyPayment = calculatePMT(monthlyRate, totalMonths, sbaAmount);
+                let annualDebtService = monthlyPayment * 12;
+
+                // DSCR & Cash Flow (Using ADJUSTED Income)
+                let dscr = adjustedIncome / annualDebtService;
+                let cashFlow = adjustedIncome - annualDebtService;
+
+                // Styling Logic (Target 1.50x)
+                let dscrClass = "text-red-600 font-bold";
+                if (dscr >= 1.25) dscrClass = "text-yellow-600 font-bold";
+                if (dscr >= 1.50) dscrClass = "text-green-600 font-bold";
+
+                // Create Row
+                let tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-center font-medium">${(sbaPct*100).toFixed(0)}%</td>
+                    <td class="px-4 py-3 text-center text-blue-600 font-medium">${(sellerNotePct*100).toFixed(0)}%</td>
+                    <td class="px-4 py-3 text-center text-gray-400">${(cashInjPct*100).toFixed(0)}%</td>
+                    <td class="px-4 py-3 text-right text-gray-600 font-mono text-xs">${formatMoney(sbaAmount)}</td>
+                    <td class="px-4 py-3 text-right bg-gray-50 ${dscrClass}">${dscr.toFixed(2)}</td>
+                    <td class="px-4 py-3 text-right font-bold text-gray-700 font-mono">${formatMoney(cashFlow)}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        // Run on load
+        calculateTable();
+    </script>
+</body>
+</html>
+
